@@ -22,12 +22,12 @@ for(const t of ["ማሳያ (demo) መጠየቅ","ዋጋ (quotation) መጠየቅ
 render("");
 PRODUCTS.forEach(p=>{const d=el("details",`<summary>${p.name}</summary><div class="scroll"><table><tr><th>ፓኬጅ</th><th>ፈቃድ</th><th>ጥገና/ዓመት</th><th>ሆስቲንግ/ዓመት</th></tr>${p.prices.map((r,i)=>`<tr><td>${N[i]}</td>${r.map(v=>`<td>${v.toLocaleString("en-US")} ብር</td>`).join("")}</tr>`).join("")}</table></div>`,$("#prices"))});
 document.querySelectorAll("[data-ask]").forEach(a=>a.onclick=()=>ask(a.dataset.ask));
-$("#menu").onclick=()=>$("#menu").setAttribute("aria-expanded",$("#links").classList.toggle("open"));
+$("#menu").onclick=()=>{const open=$("#links").classList.toggle("open");$("#menu").setAttribute("aria-expanded",String(open))};
 $("#links").onclick=()=>{$("#links").classList.remove("open");$("#menu").setAttribute("aria-expanded",false)};
 $("#form").onsubmit=async e=>{e.preventDefault();const f=e.target,s=$("#status");let ok=true;
 for(const i of f.querySelectorAll("input,textarea")){const v=i.checkValidity()&&i.value.trim()!=="";i.classList.toggle("bad",!v);ok=ok&&v}
 if(!ok){s.textContent="እባክዎ ቀዩን ክፍል በትክክል ይሙሉ።";return}
-const text=`ስም፦ ${f.name.value}\nስልክ፦ ${f.phone.value}\nጉዳይ፦ ${f.topic.value}\n${f.msg.value}`;
+const text=`ስም፦ ${f.elements.namedItem("name").value}\nስልክ፦ ${f.elements.namedItem("phone").value}\nጉዳይ፦ ${f.elements.namedItem("topic").value}\n${f.elements.namedItem("msg").value}`;
 if(SITE.endpoint){s.textContent="በመላክ ላይ...";try{const r=await fetch(SITE.endpoint,{method:"POST",body:new FormData(f)});if(!r.ok)throw 0;f.reset();s.textContent="መልእክትዎ ተልኳል።"}catch{s.textContent="አልተላከም። እባክዎ ይደውሉ ወይም ኢሜይል ያድርጉ።"}return}
 if(SITE.email.includes("@")){location.href=`mailto:${SITE.email}?subject=${encodeURIComponent(f.topic.value)}&body=${encodeURIComponent(text)}`;s.textContent="የኢሜይል መተግበሪያዎ ውስጥ ላክ የሚለውን ይጫኑ።"}
 else try{await navigator.clipboard.writeText(text);s.textContent="መልእክቱ ተቀድቷል፤ ገና አልተላከም። ለጥፈው ይላኩልን።"}catch{s.textContent=text}};
