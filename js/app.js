@@ -12,12 +12,43 @@ function ask(topic,msg){$("#form").elements.namedItem("topic").value=topic;if(ms
 const MOCK={school:[["አቴንዳንስ","96%"],["ያልከፈሉ","38"],["8ኛ A","42 ተማሪ"]],bakery:[["የወጣ ዳቦ","600"],["የተሸጠ","548"],["ቀሪ","52"]],restaurant:[["ጠረጴዛ 4","በዝግጅት"],["ጠረጴዛ 7","ተዘጋጅቷል"],["የዛሬ ትዕዛዝ","86"]]};
 function mock(p){return MOCK[p.id]?`<figure class="mock"><div>${MOCK[p.id].map(([a,b])=>`<span><small>${a}</small><b>${b}</b></span>`).join("")}</div><figcaption>ማሳያ ንድፍ ብቻ፤ የተሠራ ሶፍትዌር ገጽ ወይም እውነተኛ መረጃ አይደለም።</figcaption></figure>`:""}
 function compare(p){return `<div class="scroll"><table><tr><th>ሞጁል</th>${N.map(n=>`<th>${n}</th>`).join("")}</tr>${p.modules.flatMap((g,i)=>g.map(m=>`<tr><td>${m[0]}</td>${N.map((_,j)=>`<td>${j>=i?"✓":"—"}</td>`).join("")}</tr>`)).join("")}</table></div>`}
-function render(cat){$("#catalog").innerHTML="";PRODUCTS.filter(p=>!cat||p.category===cat).forEach(p=>{
-const a=el("article",`<small>በትዕዛዝ የሚዘጋጅ · ${p.category}</small><h3>${p.name}</h3><p>${p.overview}</p><p><b>የሚፈታቸው ችግሮች፦</b> ${p.problems}<br><b>ደንበኞች፦</b> ${p.customers}<br><b>ጥቅሙ፦</b> ${p.benefits}</p>${mock(p)}<h4>ፓኬጅ ይምረጡ</h4><div class="tabs"></div><div class="mods"></div><details><summary>ፓኬጆችን ያነጻጽሩ</summary>${compare(p)}</details>`,$("#catalog"));a.className="product";
-const tabs=a.querySelector(".tabs"),mods=a.querySelector(".mods");
-const show=i=>{[...tabs.children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));mods.innerHTML=p.modules.slice(0,i+1).flat().map(([t,d,g])=>`<details><summary>${t}</summary><p>${d}${g?"<br><b>ጥቅሙ፦</b> "+g:""}</p></details>`).join("")};
-N.forEach((n,i)=>el("button",n,tabs).onclick=()=>show(i));show(0);
-for(const t of ["ማሳያ (demo) መጠየቅ","ዋጋ (quotation) መጠየቅ"]){const l=el("a",t,a);l.href="#contact";l.className="btn";l.style.marginRight="8px";l.onclick=()=>ask(t,p.name)}})}
+function render(cat){
+ const list=PRODUCTS.filter(p=>!cat||p.category===cat);
+ $("#catalog").innerHTML="";
+ if(!list.length){$("#catalog").innerHTML='<p class="empty">በዚህ ዘርፍ ምርት አልተገኘም።</p>';return}
+ list.forEach((p,index)=>{
+  const total=p.modules.reduce((sum,g)=>sum+g.length,0);
+  const card=el("article",`
+   <div class="product-head">
+    <div><span class="product-kicker">${p.category} · የሶፍትዌር መፍትሔ</span><h3>${p.name}</h3></div>
+    <span class="product-count">${total} ባህሪያት</span>
+   </div>
+   <p class="product-overview">${p.overview}</p>
+   <div class="product-highlights">
+    <div><span class="highlight-label">የሚፈታው ችግር</span><p>${p.problems}</p></div>
+    <div><span class="highlight-label">ለማን ይጠቅማል?</span><p>${p.customers}</p></div>
+    <div><span class="highlight-label">የሚያመጣው ጥቅም</span><p>${p.benefits}</p></div>
+   </div>
+   ${mock(p)}
+   <div class="feature-heading"><div><h4>በፓኬጅ የተከፋፈሉ ባህሪያት</h4><p>ፓኬጅ ሲቀይሩ የሚካተቱትን ባህሪያት ይመልከቱ።</p></div></div>
+   <div class="tabs product-tabs" role="group" aria-label="${p.name} ፓኬጆች"></div>
+   <div class="package-panel" aria-live="polite"></div>
+   <details class="compare-details"><summary>ሶስቱን ፓኬጆች በሰንጠረዥ ያነጻጽሩ</summary>${compare(p)}</details>
+   <div class="product-actions"><a class="btn" href="#contact" data-product-ask="ማሳያ (demo) መጠየቅ">ማሳያ ይጠይቁ</a><a class="btn btn-outline" href="#contact" data-product-ask="ዋጋ (quotation) መጠየቅ">ዋጋ ይጠይቁ</a></div>
+  `,$("#catalog"));
+  card.className="product product-card";
+  const tabs=card.querySelector(".tabs"),panel=card.querySelector(".package-panel");
+  const show=i=>{
+   [...tabs.children].forEach((b,j)=>{b.setAttribute("aria-pressed",String(i===j));b.classList.toggle("active",i===j)});
+   const groups=p.modules.slice(0,i+1);
+   const items=groups.flat();
+   panel.innerHTML=`<div class="package-summary"><b>${N[i]} ፓኬጅ</b><span>${items.length} ባህሪያት ተካትተዋል</span></div><div class="module-grid">${items.map(([name,desc,benefit])=>`<article class="module-item"><span class="module-check" aria-hidden="true">✓</span><div><h5>${name}</h5><p>${desc}</p>${benefit?`<p class="module-benefit"><b>ጥቅሙ፦</b> ${benefit}</p>`:''}</div></article>`).join("")}</div>`;
+  };
+  N.forEach((name,i)=>{const b=el("button",`<span>${name}</span><small>${p.modules.slice(0,i+1).reduce((n,g)=>n+g.length,0)} ባህሪያት</small>`,tabs);b.type="button";b.onclick=()=>show(i)});
+  show(0);
+  card.querySelectorAll("[data-product-ask]").forEach(link=>link.onclick=()=>ask(link.dataset.productAsk,p.name));
+ });
+}
 ["",...new Set(PRODUCTS.map(p=>p.category))].forEach((c,i)=>{const b=el("button",c||"ሁሉም",$("#filters"));b.setAttribute("aria-pressed",!i);b.onclick=()=>{[...$("#filters").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render(c)}});
 render("");
 PRODUCTS.forEach(p=>{const d=el("details",`<summary>${p.name}</summary><div class="scroll"><table><tr><th>ፓኬጅ</th><th>ፈቃድ</th><th>ጥገና/ዓመት</th><th>ሆስቲንግ/ዓመት</th></tr>${p.prices.map((r,i)=>`<tr><td>${N[i]}</td>${r.map(v=>`<td>${v.toLocaleString("en-US")} ብር</td>`).join("")}</tr>`).join("")}</table></div>`,$("#prices"))});
