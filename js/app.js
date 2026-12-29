@@ -1,5 +1,5 @@
 // የድርጅትዎን መረጃ እዚህ ይቀይሩ
-const SITE={name:"[የድርጅት ስም]",phone:"[ስልክ ቁጥር]",telegram:"[Telegram]",whatsapp:"[WhatsApp]",email:"[ኢሜይል]",location:"[አድራሻ]"};
+const SITE={name:"System Developers",phone:"0939883508 (ክብረአብ ዘላለም), 0943854325 (ተስፋሁን ባይህ)",telegram:"@abamekari, @shetesfa",whatsapp:"0943854325",email:"tesfahunbaye6@gmail.com",location:"ኢትዮጵያ"};
 const $=s=>document.querySelector(s),N=["መሠረታዊ","ፕሮፌሽናል","ሙሉ"];
 function el(tag,html,parent){const e=document.createElement(tag);e.innerHTML=html;parent.append(e);return e}
 document.querySelectorAll("[data-brand]").forEach(e=>e.textContent=SITE.name);
