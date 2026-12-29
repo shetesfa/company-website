@@ -8,7 +8,7 @@ li("ስልክ",SITE.phone.replace(/0\d{9}/g,n=>link("tel:+"+intl(n),n)));
 li("Telegram",SITE.telegram.replace(/@(\w+)/g,(m,u)=>link("https://t.me/"+u,m)));
 li("WhatsApp",link("https://wa.me/"+intl(SITE.whatsapp),SITE.whatsapp));
 li("ኢሜይል",link("mailto:"+SITE.email,SITE.email));li("አድራሻ",SITE.location);
-function ask(topic,msg){$("#form").topic.value=topic;if(msg)$("#form").msg.value=msg}
+function ask(topic,msg){$("#form").elements.namedItem("topic").value=topic;if(msg)$("#form").elements.namedItem("msg").value=msg}
 const MOCK={school:[["አቴንዳንስ","96%"],["ያልከፈሉ","38"],["8ኛ A","42 ተማሪ"]],bakery:[["የወጣ ዳቦ","600"],["የተሸጠ","548"],["ቀሪ","52"]],restaurant:[["ጠረጴዛ 4","በዝግጅት"],["ጠረጴዛ 7","ተዘጋጅቷል"],["የዛሬ ትዕዛዝ","86"]]};
 function mock(p){return MOCK[p.id]?`<figure class="mock"><div>${MOCK[p.id].map(([a,b])=>`<span><small>${a}</small><b>${b}</b></span>`).join("")}</div><figcaption>ማሳያ ንድፍ ብቻ፤ የተሠራ ሶፍትዌር ገጽ ወይም እውነተኛ መረጃ አይደለም።</figcaption></figure>`:""}
 function compare(p){return `<div class="scroll"><table><tr><th>ሞጁል</th>${N.map(n=>`<th>${n}</th>`).join("")}</tr>${p.modules.flatMap((g,i)=>g.map(m=>`<tr><td>${m[0]}</td>${N.map((_,j)=>`<td>${j>=i?"✓":"—"}</td>`).join("")}</tr>`)).join("")}</table></div>`}
@@ -29,5 +29,5 @@ for(const i of f.querySelectorAll("input,textarea")){const v=i.checkValidity()&&
 if(!ok){s.textContent="እባክዎ ቀዩን ክፍል በትክክል ይሙሉ።";return}
 const text=`ስም፦ ${f.elements.namedItem("name").value}\nስልክ፦ ${f.elements.namedItem("phone").value}\nጉዳይ፦ ${f.elements.namedItem("topic").value}\n${f.elements.namedItem("msg").value}`;
 if(SITE.endpoint){s.textContent="በመላክ ላይ...";try{const r=await fetch(SITE.endpoint,{method:"POST",body:new FormData(f)});if(!r.ok)throw 0;f.reset();s.textContent="መልእክትዎ ተልኳል።"}catch{s.textContent="አልተላከም። እባክዎ ይደውሉ ወይም ኢሜይል ያድርጉ።"}return}
-if(SITE.email.includes("@")){location.href=`mailto:${SITE.email}?subject=${encodeURIComponent(f.topic.value)}&body=${encodeURIComponent(text)}`;s.textContent="የኢሜይል መተግበሪያዎ ውስጥ ላክ የሚለውን ይጫኑ።"}
+if(SITE.email.includes("@")){location.href=`mailto:${SITE.email}?subject=${encodeURIComponent(f.elements.namedItem("topic").value)}&body=${encodeURIComponent(text)}`;s.textContent="የኢሜይል መተግበሪያዎ ውስጥ ላክ የሚለውን ይጫኑ።"}
 else try{await navigator.clipboard.writeText(text);s.textContent="መልእክቱ ተቀድቷል፤ ገና አልተላከም። ለጥፈው ይላኩልን።"}catch{s.textContent=text}};
