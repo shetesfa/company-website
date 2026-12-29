@@ -1,5 +1,5 @@
 // የድርጅትዎን መረጃ እዚህ ይቀይሩ
-const SITE={name:"System Developers",phone:"0939883508 (ክብረአብ ዘላለም), 0943854325 (ተስፋሁን ባይህ)",telegram:"@abamekari, @shetesfa",whatsapp:"0943854325",email:"tesfahunbaye6@gmail.com",location:"ኢትዮጵያ",endpoint:"https://formsubmit.co/ajax/tesfahunbaye6@gmail.com"};
+const SITE={name:"System Developers",phone:"0939883508 (ክብረአብ ዘላለም), 0943854325 (ተስፋሁን ባይህ)",telegram:"@abamekari, @shetesfa",whatsapp:"0943854325",email:"tesfahunbaye6@gmail.com",location:"ኢትዮጵያ",endpoint:"https://formsubmit.co/ajax/61f56c4169697317b2cb929e7176ab01"};
 const $=s=>document.querySelector(s),N=["መሠረታዊ","ፕሮፌሽናል","ሙሉ"];
 function el(tag,html,parent){const e=document.createElement(tag);e.innerHTML=html;parent.append(e);return e}
 document.querySelectorAll("[data-brand]").forEach(e=>e.textContent=SITE.name);
